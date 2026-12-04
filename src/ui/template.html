@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gemini 小宠物</title>
+    <style>
+      :root {
+        --pet-accent: #8b5cf6;
+        --pet-pink: #ec4899;
+        --pet-gold: #eab308;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px 14px 20px;
+        background: var(--color-background-primary, #13131a);
+        color: var(--color-text-primary, #f3f4f6);
+        font-family: var(--font-sans, "Segoe UI", system-ui, -apple-system, sans-serif);
+        font-size: 13px;
+        line-height: 1.45;
+        user-select: none;
+      }
+
+      .container {
+        max-width: 420px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 2px;
+      }
+
+      .title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+      }
+
+      .mock-tag {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(139, 92, 246, 0.16);
+        color: #c4b5fd;
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        white-space: nowrap;
+      }
+
+      .mock-tag.live {
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.4);
+      }
+
+      .mock-tag.partial {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.4);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        height: 28px;
+        min-width: 64px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.12));
+        background: var(--color-background-secondary, rgba(255, 255, 255, 0.05));
+        color: var(--color-text-secondary, #cbd5e1);
+        border-radius: 8px;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        border-color: var(--pet-accent);
+        background: rgba(139, 92, 246, 0.12);
+        transform: translateY(-1px);
+      }
+
+      .pet-card {
+        position: relative;
+        border-radius: 16px;
+        padding: 16px 14px 14px;
+        background:
+          radial-gradient(circle at 50% 30%, rgba(139, 92, 246, 0.22), transparent 65%),
+          var(--color-background-secondary, rgba(255, 255, 255, 0.04));
+        border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.1));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        overflow: hidden;
+      }
+
+      .speech-bubble {
+        position: relative;
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: var(--color-background-primary, rgba(19, 19, 26, 0.72));
+        border: 1px solid var(--color-border-secondary, rgba(139, 92, 246, 0.3));
+        font-size: 12.5px;
+        text-align: center;
+        color: var(--color-text-primary, #f3f4f6);
+      }
+
+      .pet-stage {
+        position: relative;
+        width: 190px;
+        height: 164px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pet-aura {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(167, 139, 250, 0.34) 0%, rgba(236, 72, 153, 0.08) 55%, transparent 72%);
+        filter: blur(8px);
+        animation: pulseGlow 3.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .pet-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: floatIdle 3s ease-in-out infinite;
+      }
+
+      .pet-wrapper[data-mood="hungry"] {
+        animation: floatSlow 4.5s ease-in-out infinite;
+      }
+
+      .pet-wrapper[data-mood="exhausted"] {
+        animation: floatSleepy 5.5s ease-in-out infinite;
+        filter: saturate(0.65) brightness(0.92);
+      }
+
+      .pet-avatar {
+        width: 152px;
+        height: auto;
+        cursor: pointer;
+        filter: drop-shadow(0 8px 16px rgba(139, 92, 246, 0.28));
+        transition: transform 0.16s ease;
+        -webkit-user-drag: none;
+      }
+
+      .pet-avatar:hover {
+        transform: scale(1.05) rotate(-1.5deg);
+      }
+
+      .pet-avatar.boing {
+        animation: boingPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .sparkle {
+        position: absolute;
+        font-size: 14px;
+        opacity: 0.85;
+        pointer-events: none;
+        animation: twinkle 2.4s ease-in-out infinite;
+      }
+      .sparkle.s1 { top: 8px; left: 12px; color: #c4b5fd; animation-delay: 0s; }
+      .sparkle.s2 { top: 20px; right: 10px; color: #fde047; animation-delay: 0.8s; }
+      .sparkle.s3 { bottom: 14px; left: 18px; color: #f472b6; animation-delay: 1.5s; }
+
+      .particle {
+        position: absolute;
+        font-size: 14px;
+        pointer-events: none;
+        animation: flyOut 0.72s ease-out forwards;
+      }
+
+      .pet-meta-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: var(--color-text-secondary, #94a3b8);
+      }
+
+      .mood-badge {
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1px solid #8b5cf6;
+        background: var(--color-background-primary, rgba(0, 0, 0, 0.25));
+        color: var(--color-text-primary, #f3f4f6);
+        font-weight: 600;
+      }
+
+      .card {
+        border-radius: 14px;
+        padding: 14px;
+        background: var(--color-background-secondary, rgba(255, 255, 255, 0.04));
+        border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.1));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      details.collapsible-card {
+        display: block;
+        padding: 12px 14px;
+      }
+
+      details.collapsible-card[open] {
+        padding: 12px 14px 14px;
+      }
+
+      .card-summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+        min-height: 22px;
+      }
+
+      .card-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .card-summary-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .card-chevron {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        font-size: 11px;
+        color: var(--color-text-secondary, #94a3b8);
+        background: rgba(255, 255, 255, 0.04);
+        transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+        flex-shrink: 0;
+      }
+
+      .card-summary:hover .card-chevron {
+        background: rgba(139, 92, 246, 0.18);
+        color: var(--color-text-primary, #f3f4f6);
+      }
+
+      details.collapsible-card[open] > .card-summary .card-chevron {
+        transform: rotate(90deg);
+      }
+
+      .card-body {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .pet-card-body {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .float-card {
+        border-color: rgba(139, 92, 246, 0.34);
+        background:
+          linear-gradient(135deg, rgba(139, 92, 246, 0.11), rgba(236, 72, 153, 0.05)),
+          var(--color-background-secondary, rgba(255, 255, 255, 0.04));
+      }
+
+      .primary-btn {
+        width: 100%;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: none;
+        border-radius: 10px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        background: linear-gradient(90deg, #8b5cf6, #ec4899);
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+
+      .primary-btn:hover {
+        transform: translateY(-1px);
+        opacity: 0.94;
+      }
+
+      .primary-btn.active {
+        background: linear-gradient(90deg, #475569, #334155);
+      }
+
+      .float-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .float-status {
+        display: none;
+        font-size: 11.5px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #f87171;
+        word-break: break-word;
+      }
+
+      .float-status.has-error {
+        display: block;
+      }
+
+      .skin-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 2px;
+      }
+
+      .skin-auto-btn {
+        width: 100%;
+        height: 32px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+      }
+
+      .section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-text-secondary, #94a3b8);
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+      }
+
+      .section-sub {
+        font-size: 11px;
+        color: var(--color-text-tertiary, #64748b);
+        white-space: nowrap;
+      }
+
+      .custom-select {
+        position: relative;
+        width: 100%;
+      }
+
+      .custom-select-trigger {
+        width: 100%;
+        height: 36px;
+        border-radius: 10px;
+        padding: 0 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.14));
+        background: var(--color-background-primary, rgba(0, 0, 0, 0.24));
+        color: var(--color-text-primary, #f3f4f6);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      .custom-select-trigger:hover {
+        border-color: rgba(139, 92, 246, 0.55);
+      }
+
+      .custom-select.open .custom-select-trigger {
+        border-color: var(--pet-accent);
+        box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.18);
+      }
+
+      .custom-select-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left;
+      }
+
+      .custom-select-arrow {
+        font-size: 11px;
+        color: var(--color-text-secondary, #94a3b8);
+        transition: transform 0.2s ease;
+        flex-shrink: 0;
+      }
+
+      .custom-select.open .custom-select-arrow {
+        transform: rotate(180deg);
+        color: var(--pet-accent);
+      }
+
+      .custom-select-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 6px);
+        z-index: 40;
+        padding: 5px;
+        border-radius: 12px;
+        background: var(--color-background-primary, #1a1a24);
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+
+      .custom-select.open .custom-select-menu {
+        display: flex;
+      }
+
+      .custom-select-option {
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--color-text-primary, #f3f4f6);
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        transition: background 0.12s ease;
+      }
+
+      .custom-select-option:hover {
+        background: rgba(139, 92, 246, 0.14);
+      }
+
+      .custom-select-option.selected {
+        background: rgba(139, 92, 246, 0.22);
+        font-weight: 600;
+      }
+
+      .custom-select-opt-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .custom-select-opt-meta {
+        font-size: 10.5px;
+        color: var(--color-text-tertiary, #94a3b8);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .session-hero {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .big-k {
+        font-size: 26px;
+        font-weight: 800;
+        background: linear-gradient(90deg, #a78bfa, #f472b6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        letter-spacing: -0.5px;
+      }
+
+      .k-unit-note {
+        font-size: 11px;
+        color: var(--color-text-secondary, #94a3b8);
+      }
+
+      .token-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .token-chip {
+        padding: 9px 10px;
+        border-radius: 10px;
+        background: var(--color-background-primary, rgba(0, 0, 0, 0.22));
+        border: 1px solid var(--color-border-secondary, rgba(255, 255, 255, 0.07));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 4px;
+        min-height: 54px;
+      }
+
+      .token-chip-label {
+        font-size: 10.5px;
+        color: var(--color-text-tertiary, #94a3b8);
+      }
+
+      .token-chip-val {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .metric-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .metric-pill {
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+      }
+
+      .metric-pill.mid {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+      }
+
+      .metric-pill.warn {
+        background: rgba(244, 63, 94, 0.2);
+        color: #fda4af;
+      }
+
+      .turn-delta-bar {
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(139, 92, 246, 0.12);
+        border: 1px solid rgba(139, 92, 246, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .turn-delta-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .info-tip {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 700;
+        font-style: normal;
+        color: var(--pet-accent, #7c3aed);
+        border: 1px solid rgba(139, 92, 246, 0.55);
+        background: rgba(139, 92, 246, 0.14);
+        cursor: help;
+        flex-shrink: 0;
+      }
+
+      .info-tip-bubble {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 6px);
+        transform: translateX(-50%);
+        width: 210px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #181826;
+        border: 1px solid rgba(167, 139, 250, 0.45);
+        color: #f3f4f6;
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 1.4;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+        z-index: 20;
+        text-align: left;
+      }
+
+      .info-tip:hover .info-tip-bubble {
+        opacity: 1;
+      }
+
+      .turn-delta-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-top: 2px;
+      }
+
+      .turn-delta-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .turn-delta-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--color-text-secondary, #94a3b8);
+      }
+
+      .turn-delta-val {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-text-primary, #f3f4f6);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .quota-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .quota-group {
+        padding: 9px 10px;
+        border-radius: 10px;
+        background: var(--color-background-primary, rgba(0, 0, 0, 0.22));
+        border: 1px solid var(--color-border-secondary, rgba(255, 255, 255, 0.07));
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .quota-group-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-text-primary, #f3f4f6);
+      }
+
+      .quota-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .quota-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+
+      .quota-name {
+        font-weight: 600;
+      }
+
+      .quota-val {
+        color: var(--color-text-secondary, #94a3b8);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .quota-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--color-background-tertiary, rgba(255, 255, 255, 0.08));
+        overflow: hidden;
+      }
+
+      .quota-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.35s ease;
+      }
+
+      .sim-bar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .sim-btn {
+        width: 100%;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.12));
+        background: var(--color-background-primary, rgba(0, 0, 0, 0.2));
+        color: var(--color-text-primary, #e2e8f0);
+        border-radius: 9px;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .sim-btn:hover {
+        border-color: var(--pet-accent);
+        background: rgba(139, 92, 246, 0.15);
+      }
+
+      .skin-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .skin-btn {
+        width: 100%;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 1px solid var(--color-border-primary, rgba(255, 255, 255, 0.12));
+        background: var(--color-background-primary, rgba(0, 0, 0, 0.2));
+        color: var(--color-text-primary, #e2e8f0);
+        border-radius: 9px;
+        padding: 0 6px;
+        font-size: 11.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .skin-btn:hover {
+        border-color: var(--pet-accent);
+        background: rgba(139, 92, 246, 0.12);
+      }
+
+      .skin-btn.skin-active {
+        border-color: transparent;
+        background: linear-gradient(90deg, #8b5cf6, #a855f7);
+        color: #ffffff;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+      }
+
+      @keyframes floatIdle {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-6px) rotate(1deg); }
+      }
+
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-3px); }
+      }
+
+      @keyframes floatSleepy {
+        0%, 100% { transform: translateY(2px) rotate(-1.5deg); }
+        50% { transform: translateY(5px) rotate(1.5deg); }
+      }
+
+      @keyframes pulseGlow {
+        0%, 100% { transform: scale(0.95); opacity: 0.7; }
+        50% { transform: scale(1.06); opacity: 1; }
+      }
+
+      @keyframes boingPop {
+        0% { transform: scale(1, 1); }
+        30% { transform: scale(1.14, 0.88); }
+        60% { transform: scale(0.94, 1.08); }
+        100% { transform: scale(1, 1); }
+      }
+
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.3; transform: scale(0.8); }
+        50% { opacity: 1; transform: scale(1.15); }
+      }
+
+      @keyframes flyOut {
+        0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+        100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="title-group">
+          <span class="title">Gemini 小宠物</span>
+        </div>
+        <div class="header-actions">
+          <button id="sync-quota-btn" class="icon-btn" style="display:none" title="在当前对话执行 1 行命令同步最新 5h/week 配额">⚡ 同步额度</button>
+        </div>
+      </div>
+
+      <details open class="card float-card collapsible-card" data-section="floating">
+        <summary class="card-summary">
+          <span class="section-title">桌面悬浮宠</span>
+          <span class="card-summary-right">
+            <span class="card-chevron">▸</span>
+          </span>
+        </summary>
+        <div class="card-body">
+          <button id="float-toggle-btn" class="primary-btn" data-action="toggle_float">
+            ✨ 召唤悬浮小宠物
+          </button>
+          <div class="float-row">
+            <button id="dock-toggle-btn" class="sim-btn" data-action="toggle_dock">
+              🧲 吸附窗口
+            </button>
+            <button class="sim-btn" data-action="snap_corner">📌 归位右下角</button>
+          </div>
+          <div class="skin-section">
+            <button class="skin-btn skin-auto-btn skin-active" data-skin="auto">✨ 随心情自动切换</button>
+            <div class="skin-grid">
+              <button class="skin-btn" data-skin="ufo">🛸 小飞碟</button>
+              <button class="skin-btn" data-skin="moon">🌙 发光弯月</button>
+              <button class="skin-btn" data-skin="cloud">☁️ 趴云朵</button>
+              <button class="skin-btn" data-skin="cloud2">☁️ 坐云朵</button>
+              <button class="skin-btn" data-skin="sleepy">💤 抱枕困</button>
+              <button class="skin-btn" data-skin="holding">☕ 等操作</button>
+            </div>
+          </div>
+          <div id="float-status" class="float-status"></div>
+        </div>
+      </details>
+
+      <details open class="pet-card collapsible-card" data-section="pet-stage">
+        <summary class="card-summary">
+          <span class="section-title">萌宠互动</span>
+          <span class="card-summary-right">
+            <span id="mood-badge" class="mood-badge">✨ 元气满满</span>
+            <span class="card-chevron">▸</span>
+          </span>
+        </summary>
+        <div class="pet-card-body">
+          <div class="speech-bubble">
+            <span id="speech-text">你好呀！戳戳我试试看～</span>
+          </div>
+
+          <div id="pet-stage" class="pet-stage">
+            <div class="pet-aura"></div>
+            <span class="sparkle s1">✦</span>
+            <span class="sparkle s2">✧</span>
+            <span class="sparkle s3">✦</span>
+            <div id="pet-wrapper" class="pet-wrapper" data-mood="happy">
+              <img
+                id="pet-avatar"
+                class="pet-avatar"
+                src="__PET_IMAGE_DATA_URI__"
+                alt="Gemini Pet"
+                title="点我互动"
+              />
+            </div>
+          </div>
+
+          <div class="pet-meta-row">
+            <span class="section-sub">点击小宠物可互动</span>
+            <span id="pet-count">已摸头 0 次</span>
+          </div>
+        </div>
+      </details>
+
+      <details open class="card collapsible-card" data-section="session">
+        <summary class="card-summary">
+          <span class="section-title">本次会话消耗</span>
+          <span class="card-summary-right">
+            <span id="session-turns" class="section-sub">0 轮</span>
+            <span class="card-chevron">▸</span>
+          </span>
+        </summary>
+        <div class="card-body">
+          <div id="session-dropdown" class="custom-select">
+            <button
+              type="button"
+              id="session-select-trigger"
+              class="custom-select-trigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              title="切换查看最近会话消耗"
+            >
+              <span id="session-select-label" class="custom-select-label">✨ 自动跟随最新对话</span>
+              <span class="custom-select-arrow">▾</span>
+            </button>
+            <div id="session-select-menu" class="custom-select-menu" role="listbox"></div>
+          </div>
+          <div class="session-hero">
+            <span id="session-total-k" class="big-k">0.0k</span>
+            <span class="k-unit-note">累计 Token</span>
+          </div>
+          <div class="token-grid">
+            <div class="token-chip">
+              <span class="token-chip-label">输入 Input</span>
+              <span id="tok-in" class="token-chip-val">0.0k</span>
+            </div>
+            <div class="token-chip">
+              <span class="token-chip-label">缓存 Cache</span>
+              <span id="tok-cache" class="token-chip-val">0.0k</span>
+            </div>
+            <div class="token-chip">
+              <span class="token-chip-label">输出 Output</span>
+              <span id="tok-out" class="token-chip-val">0.0k</span>
+            </div>
+          </div>
+          <div class="metric-grid">
+            <div class="token-chip">
+              <span class="token-chip-label">当前上下文</span>
+              <span id="ctx-size" class="token-chip-val">0.0k</span>
+            </div>
+            <div class="token-chip">
+              <span class="token-chip-label">缓存命中率</span>
+              <span id="cache-hit" class="token-chip-val">0%</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details open class="card collapsible-card" data-section="quota">
+        <summary class="card-summary">
+          <span class="section-title">模型配额</span>
+          <span class="card-summary-right">
+            <span class="section-sub">剩余比例 · 重置倒计时</span>
+            <span class="card-chevron">▸</span>
+          </span>
+        </summary>
+        <div class="card-body">
+          <div class="turn-delta-bar">
+            <div class="turn-delta-head">
+              <span class="token-chip-label">上个会话那段时间的消耗额度</span>
+              <span class="info-tip" title="记录上段会话执行期间耗费的额度，多个会话同时运行会累加">
+                i
+                <span class="info-tip-bubble">记录上段会话执行期间耗费的额度，多个会话同时运行会累加</span>
+              </span>
+            </div>
+            <div id="last-turn-quota" class="turn-delta-rows">
+              <div class="turn-delta-row">
+                <span class="turn-delta-label">5h</span>
+                <span id="last-turn-5h" class="turn-delta-val">—</span>
+              </div>
+              <div class="turn-delta-row">
+                <span class="turn-delta-label">week</span>
+                <span id="last-turn-week" class="turn-delta-val">—</span>
+              </div>
+            </div>
+            <span id="last-turn-duration" class="section-sub"></span>
+          </div>
+          <div id="quota-list" class="quota-list"></div>
+        </div>
+      </details>
+
+      <details open class="card collapsible-card" data-section="preview">
+        <summary class="card-summary">
+          <span class="section-title">状态预览</span>
+          <span class="card-summary-right">
+            <span class="section-sub">刷新可结束预览</span>
+            <span class="card-chevron">▸</span>
+          </span>
+        </summary>
+        <div class="card-body">
+          <div class="sim-bar">
+            <button class="sim-btn" data-action="add_tokens">✨ +5.2k 对话</button>
+            <button class="sim-btn" data-action="preset_full">💜 充裕 86%</button>
+            <button class="sim-btn" data-action="preset_low">🍬 偏低 18%</button>
+            <button class="sim-btn" data-action="preset_empty">💤 见底 3%</button>
+          </div>
+          <button id="refresh-btn" class="sim-btn" title="刷新本地数据并立即结束状态预览">↻ 刷新</button>
+        </div>
+      </details>
+    </div>
+
+    <script type="module">
+__INLINE_APP_JS__
+    </script>
+  </body>
+</html>
