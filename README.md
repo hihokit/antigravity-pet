@@ -1,5 +1,10 @@
 # Gemini 小宠物（Antigravity Pet）
 
+![Static Badge](https://img.shields.io/badge/python-V3.10-blue)      ![Static Badge](https://img.shields.io/badge/node.js-V20-green)
+
+
+
+
 一个为 **Google Antigravity** 打造的 **侧边栏面板（MCP App）+ 桌面透明悬浮宠物** 一体化插件：在写代码与对话的同时，实时盯紧你的 **5 小时 / 周模型配额**、**单次会话 Token 消耗（`k` / `M` 自动换算）**、**上下文负载**与**缓存命中率**。
 
 > **安全与合法合规声明**
@@ -10,7 +15,7 @@
 
 ---
 
-## 快速开始（小白保姆级教程）
+## 快速开始
 
 只需 4 步，3 分钟即可在 Windows 上跑起来！
 
