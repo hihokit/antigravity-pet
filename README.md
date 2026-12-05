@@ -1,6 +1,14 @@
 # Gemini 小宠物（Antigravity Pet）
 
-![Static Badge](https://img.shields.io/badge/python-V3.10-blue)      ![Static Badge](https://img.shields.io/badge/node.js-V20-green)
+<p align="center">
+  <img src="./assets/gemini.png" width="100" alt="图片描述" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-V3.10-blue" alt="Python V3.10" />
+  &nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/node.js-V20-green" alt="Node.js V20" />
+</p>
 
 
 
