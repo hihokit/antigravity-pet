@@ -1,7 +1,7 @@
 # Gemini 小宠物（Antigravity Pet）
 
 <p align="center">
-  <img src="./assets/gemini.png" width="100" alt="图片描述" />
+  <img src="./assets/Gemini.png" width="100" alt="图片描述" />
 </p>
 
 <p align="center">
